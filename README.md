@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Delulu Wall
 
-## Getting Started
+A midnight carnival sticker wall where people post their most **delulu** goals, get a shareable card, and vote on how delulu each goal is. When someone achieves their goal, they slam the **Reality Check Passed** stamp onto it.
 
-First, run the development server:
+## Quick Start (Zero-Setup Local Mode)
+
+When Supabase environment variables are omitted, the app automatically falls back to a local JSON store (`data/delulu-wall.json`) pre-seeded with 16 realistic goals.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env.local`:
 
-## Learn More
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL. Leave blank for local JSON fallback. |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Supabase service role key (server-side only). |
+| `ADMIN_SECRET` | For `/admin` | Secret password to unlock `/admin` moderation queue. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical base URL for OG metadata (`https://...`). |
+| `NEXT_PUBLIC_CA` | No | Contract address string for footer copy button (hidden if unset). |
+| `VOTE_SALT` | Recommended | Server salt for anonymous `voter_hash` generation. |
 
-To learn more about Next.js, take a look at the following resources:
+## Supabase Postgres Setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a Supabase project.
+2. Run the SQL migration in [supabase/migrations/001_init.sql](supabase/migrations/001_init.sql) inside the Supabase SQL Editor. This creates:
+   - `goals` table
+   - `votes` table with primary key `(goal_id, voter_hash)`
+   - `reports` table with primary key `(goal_id, reporter_hash)`
+   - Atomic RPC functions `cast_vote` and `report_goal`
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local`.
+4. On first load, if `goals` is empty, the server automatically seeds the 16 starter goals.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Free Production Deploy (100% Free Tier: Supabase + Vercel)
 
-## Deploy on Vercel
+To host one shared global Delulu Wall with a public HTTPS URL at zero cost:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Create a free Supabase Postgres DB:**
+   - Go to [supabase.com](https://supabase.com) and create a new free project.
+   - Open **SQL Editor** -> paste & run [supabase/migrations/001_init.sql](supabase/migrations/001_init.sql).
+   - Copy **Project URL** (`NEXT_PUBLIC_SUPABASE_URL`) and **service_role secret** (`SUPABASE_SERVICE_ROLE_KEY`) from *Project Settings -> API*.
+2. **Push `delulu-wall/` to GitHub** (free repo).
+3. **Deploy to Vercel (Hobby Free Tier):**
+   - Go to [vercel.com](https://vercel.com) -> **Add New Project** -> import your GitHub repo.
+   - Add Environment Variables:
+     - `NEXT_PUBLIC_SUPABASE_URL`
+     - `SUPABASE_SERVICE_ROLE_KEY`
+     - `ADMIN_SECRET` (your chosen moderation password)
+     - `VOTE_SALT` (any random string)
+     - `NEXT_PUBLIC_SITE_URL` (your Vercel URL, e.g. `https://delulu-wall.vercel.app` — also falls back automatically to `VERCEL_PROJECT_PRODUCTION_URL`!)
+     - `NEXT_PUBLIC_CA` (optional contract address)
+   - Click **Deploy**. On the first visit, the server seeds the 16 starter goals into Postgres automatically, and every visitor worldwide shares the same live wall.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Routes
+
+- `/` — Hero with cursor-tracking Delulu mascot, goal composer + live sticker preview, and tabbed masonry wall (`Trending`, `New`, `Passed`).
+- `/g/[id]` — Dedicated shareable goal card with Vote, Share on X, Download `1080x1080` PNG, Copy Link, and author-only "Mark as achieved" control.
+- `/api/og` & `/api/og/[id]` — Server-rendered `next/og` images (`1200x630` for X unfurls and `?format=square` `1080x1080` for PNG downloads).
+- `/admin` — Moderation desk protected by `ADMIN_SECRET` to unhide or delete reported goals.

@@ -1,26 +1,180 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #07060f;
+  --indigo: #12104a;
+  --violet: #5b2f9e;
+  --pink: #ff7ab0;
+  --red: #e8222a;
+  --cream: #fff3d6;
+  --gold: #ffd23f;
+  --brown: #5a2e1f;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-indigo: var(--indigo);
+  --color-violet: var(--violet);
+  --color-pink: var(--pink);
+  --color-red: var(--red);
+  --color-cream: var(--cream);
+  --color-gold: var(--gold);
+  --color-brown: var(--brown);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--ink);
+  color: var(--cream);
+  color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ink);
+  color: var(--cream);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus ring */
+*:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* Sticker card tactile styling */
+.sticker-card {
+  border: 3px solid var(--brown);
+  box-shadow:
+    0 9px 0 rgba(90, 46, 31, 0.92),
+    0 18px 34px rgba(7, 6, 15, 0.72);
+}
+
+.sticker-pill {
+  border: 2.5px solid var(--brown);
+  box-shadow: 0 4px 0 rgba(90, 46, 31, 0.9);
+}
+
+/* Subtle paper texture overlay for sticker cards (always place on an inner overlay div, never on gradient bg) */
+.paper-grain {
+  background-image: radial-gradient(
+      rgba(255, 243, 214, 0.065) 1px,
+      transparent 0
+    ),
+    radial-gradient(rgba(7, 6, 15, 0.075) 1px, transparent 0);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* Delulu spiral eye continuous rotation */
+@keyframes delulu-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.delulu-spiral {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: delulu-spin 14s linear infinite;
+}
+
+.delulu-spiral-happy {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: delulu-spin 8.5s linear infinite;
+}
+
+.delulu-spiral-dizzy {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: delulu-spin 3.8s linear infinite;
+}
+
+/* Ambient night-sky clouds */
+@keyframes cloud-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4vw, 3vh, 0) scale(1.08);
+  }
+}
+
+@keyframes cloud-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-4vw, -3vh, 0) scale(1.06);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.animate-cloud-a {
+  animation: cloud-drift-a 28s ease-in-out infinite;
+}
+
+.animate-cloud-b {
+  animation: cloud-drift-b 36s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: star-twinkle 4.8s ease-in-out infinite;
+}
+
+/* Screen shake for Reality Check Passed stamp */
+@keyframes stamp-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+  40% {
+    transform: translate3d(4px, -3px, 0);
+  }
+  60% {
+    transform: translate3d(-3px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(2px, 2px, 0);
+  }
+}
+
+.animate-stamp-shake {
+  animation: stamp-shake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .delulu-spiral,
+  .delulu-spiral-happy,
+  .delulu-spiral-dizzy,
+  .animate-cloud-a,
+  .animate-cloud-b,
+  .animate-twinkle,
+  .animate-stamp-shake {
+    animation: none !important;
+  }
 }
