@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { normalizeSupabaseUrl } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    process.env.SUPABASE_URL?.trim() ||
-    "";
+  const url = normalizeSupabaseUrl(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || ""
+  );
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
 
   if (!url || !key) {

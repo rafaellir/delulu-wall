@@ -28,7 +28,7 @@ export default function SiteFooter() {
               Delulu Wall
             </Link>
             <a
-              href="https://x.com"
+              href="https://x.com/i/communities/1902568279086133473"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-[#fff3d6]/80 hover:text-[#ff7ab0] transition"

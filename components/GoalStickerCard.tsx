@@ -361,7 +361,7 @@ export default function GoalStickerCard({
             <span
               className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${meta.mutedClass}`}
             >
-              1080px PNG Ready
+              Shareable card
             </span>
           ) : (
             <>

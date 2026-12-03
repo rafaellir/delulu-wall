@@ -45,12 +45,28 @@ if (!globalForDb.__deluluWriteQueue) {
 
 let supabaseSeedChecked = false;
 
+export function normalizeSupabaseUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  // Recover gracefully if a Supabase dashboard URL was pasted instead of the API URL
+  const dashboardMatch = trimmed.match(
+    /supabase\.com\/dashboard\/project\/([a-z0-9]+)/i
+  );
+  if (dashboardMatch?.[1]) {
+    return `https://${dashboardMatch[1]}.supabase.co`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.origin;
+  } catch {
+    return trimmed.replace(/\/+$/, "");
+  }
+}
+
 function getSupabaseClient(): SupabaseClient | null {
-  const url = (
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.SUPABASE_URL ||
-    ""
-  ).trim();
+  const url = normalizeSupabaseUrl(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || ""
+  );
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!url || !serviceKey) return null;
   return createClient(url, serviceKey, {
