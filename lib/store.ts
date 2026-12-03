@@ -21,7 +21,9 @@ interface LocalDbSchema {
   reports: ReportRecord[];
 }
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.VERCEL
+  ? "/tmp/delulu-wall-data"
+  : path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "delulu-wall.json");
 
 interface GlobalDbState {
@@ -44,9 +46,12 @@ if (!globalForDb.__deluluWriteQueue) {
 let supabaseSeedChecked = false;
 
 function getSupabaseClient(): SupabaseClient | null {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = (
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    ""
+  ).trim();
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!url || !serviceKey) return null;
   return createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -87,13 +92,17 @@ async function readLocalDb(): Promise<LocalDbSchema> {
 
 async function writeLocalDb(db: LocalDbSchema): Promise<void> {
   const state = globalForDb.__deluluDbState!;
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tempFile = `${DATA_FILE}.tmp`;
-  await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf8");
-  await fs.rename(tempFile, DATA_FILE);
-  const stat = await fs.stat(DATA_FILE).catch(() => null);
   state.db = db;
-  state.mtimeMs = stat?.mtimeMs ?? Date.now();
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tempFile = `${DATA_FILE}.tmp`;
+    await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf8");
+    await fs.rename(tempFile, DATA_FILE);
+    const stat = await fs.stat(DATA_FILE).catch(() => null);
+    state.mtimeMs = stat?.mtimeMs ?? Date.now();
+  } catch (err) {
+    console.warn("writeLocalDb disk write skipped:", err);
+  }
 }
 
 function withLocalLock<T>(fn: () => Promise<T>): Promise<T> {

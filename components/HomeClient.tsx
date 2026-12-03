@@ -13,8 +13,10 @@ import WallFeed from "./WallFeed";
 
 export default function HomeClient({
   initialData,
+  initialError = null,
 }: {
   initialData: GoalListResponse;
+  initialError?: string | null;
 }) {
   const [tab, setTab] = useState<WallTab>("trending");
   const [goals, setGoals] = useState<PublicGoal[]>(initialData.goals);
@@ -24,7 +26,7 @@ export default function HomeClient({
   const [totalGoals, setTotalGoals] = useState<number>(initialData.total);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
   const fetchTab = useCallback(async (targetTab: WallTab) => {
     setLoading(true);
